@@ -29,13 +29,14 @@ val httpClient = HttpClient(OkHttp) {
     install(ResponseObserver) {
         onResponse { response ->
             val request = response.call.request
-            val requestBody = (request.content as? TextContent)?.text
-            val responseBody = response.bodyAsText()
-            Log.e("HttpClient", "Request failed: ${request.method.value} ${request.url}")
-            requestBody?.let { Log.e("HttpClient", "Request body: $it") }
-            Log.e("HttpClient", "Status: ${response.status}")
-            Log.e("HttpClient", "Response body: $responseBody")
-            Log.e("HttpClient")
+            if (!response.status.isSuccess()) {
+                val requestBody = (request.content as? TextContent)?.text
+                val responseBody = response.bodyAsText()
+                Log.e("HttpClient", "Request failed: ${request.method.value} ${request.url}")
+                requestBody?.let { Log.e("HttpClient", "Request body: $it") }
+                Log.e("HttpClient", "Status: ${response.status}")
+                Log.e("HttpClient", "Response body: $responseBody")
+            }
         }
     }
     HttpResponseValidator {
